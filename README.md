@@ -1,4 +1,4 @@
-# SH Editor Windowed Fullscreen
+# SH Unity Editor Windowed Fullscreen
 
 A Unity Editor utility that turns the Unity Editor main window into Windows-style windowed fullscreen.
 
