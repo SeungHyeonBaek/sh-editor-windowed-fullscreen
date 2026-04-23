@@ -794,7 +794,8 @@ namespace SH.EditorWindowedFullscreen
                 return default;
             }
 
-            Rect gameViewRect = _gameViewWindow.position;
+            float pixelsPerPoint = GetGameViewPixelsPerPoint();
+            Rect gameViewRect = ConvertPointsRectToPixels(_gameViewWindow.position, pixelsPerPoint);
             if (VisualElementWorldBoundProperty == null || _gameViewWindow.rootVisualElement == null)
             {
                 return gameViewRect;
@@ -805,11 +806,12 @@ namespace SH.EditorWindowedFullscreen
                 object worldBoundObject = VisualElementWorldBoundProperty.GetValue(_gameViewWindow.rootVisualElement);
                 if (worldBoundObject is Rect worldBound && worldBound.width > 0f && worldBound.height > 0f)
                 {
+                    Rect worldBoundPixels = ConvertPointsRectToPixels(worldBound, pixelsPerPoint);
                     return new Rect(
-                        gameViewRect.x + worldBound.xMin,
-                        gameViewRect.y + worldBound.yMin,
-                        worldBound.width,
-                        worldBound.height);
+                        gameViewRect.x + worldBoundPixels.xMin,
+                        gameViewRect.y + worldBoundPixels.yMin,
+                        worldBoundPixels.width,
+                        worldBoundPixels.height);
                 }
             }
             catch
@@ -818,6 +820,35 @@ namespace SH.EditorWindowedFullscreen
             }
 
             return gameViewRect;
+        }
+
+        private static float GetGameViewPixelsPerPoint()
+        {
+            if (_gameViewWindow?.rootVisualElement != null && _gameViewWindow.rootVisualElement.panel != null)
+            {
+                float scaledPixelsPerPoint = _gameViewWindow.rootVisualElement.scaledPixelsPerPoint;
+                if (scaledPixelsPerPoint > 0f)
+                {
+                    return scaledPixelsPerPoint;
+                }
+            }
+
+            float editorPixelsPerPoint = EditorGUIUtility.pixelsPerPoint;
+            return editorPixelsPerPoint > 0f ? editorPixelsPerPoint : 1f;
+        }
+
+        private static Rect ConvertPointsRectToPixels(Rect pointRect, float pixelsPerPoint)
+        {
+            if (pixelsPerPoint <= 0f || Mathf.Approximately(pixelsPerPoint, 1f))
+            {
+                return pointRect;
+            }
+
+            return new Rect(
+                pointRect.x * pixelsPerPoint,
+                pointRect.y * pixelsPerPoint,
+                pointRect.width * pixelsPerPoint,
+                pointRect.height * pixelsPerPoint);
         }
 #endif
 
